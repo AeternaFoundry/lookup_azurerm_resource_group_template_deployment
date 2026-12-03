@@ -13,6 +13,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_group_template_deployment_lookup : (
+        can(regex("^([a-zA-Z0-9-._\\(\\)]){1,}?$", v.name))
+      )
+    ])
+    error_message = "[from validate.TemplateDeploymentName: must match ^([a-zA-Z0-9-._\\(\\)]){1,}?$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_group_template_deployment_lookup : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -34,6 +42,13 @@ EOT
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_group_template_deployment_lookup : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
 }
 
